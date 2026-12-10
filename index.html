@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nông Trại Hóa Học STEM</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      color: #1e293b;
+    }
+    .screen {
+      width: 100%;
+      max-width: 1080px;
+      height: 660px;
+      max-height: 92vh;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      background: #7ed957;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .page {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    .page.active {
+      display: block;
+    }
+    /* Thanh HUD trên cùng */
+    .topbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      transform: translateY(2px);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-map {
+      background: #facc15;
+      color: #422006;
+      border: 2px solid #854d0e;
+    }
+    .btn-back {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 2px solid #334155;
+    }
+    .btn-quiz {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .btn-bag {
+      background: #ea580c;
+      color: #ffffff;
+    }
+    .btn-green {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .chip {
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    /* Trang 1: Nông trại chính */
+    .farm-bg {
+      width: 100%;
+      height: 100%;
+      background: url("nongtrai.jpeg") center / cover no-repeat;
+      position: relative;
+    }
+    .warehouse-btn-box {
+      position: absolute;
+      top: 68px;
+      right: 28px;
+      background: #fffbeb;
+      border: 3px solid #78350f;
+      border-radius: 14px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 800;
+      color: #451a03;
+      box-shadow: 0 4px 0 #78350f;
+      z-index: 10;
+    }
+    .plots-grid {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      grid-template-columns: repeat(3, 190px);
+      gap: 18px;
+      z-index: 8;
+    }
+    @media (max-width: 720px) {
+      .plots-grid {
+        grid-template-columns: repeat(2, 145px);
+        gap: 12px;
+      }
+    }
+    .plot-tile {
+      height: 140px;
+      background: linear-gradient(180deg, #92400e, #5c2d0c);
+      border: 4px solid #3b1c07;
+      border-radius: 16px;
+      box-shadow: 0 6px 0 #291304;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      cursor: pointer;
+      color: #fff;
+      text-align: center;
+    }
+    .plot-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #fef08a;
+      color: #422006;
+      border: 2px solid #854d0e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+    }
+    .plot-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    /* Trang 2: Bản đồ địa hình */
+    .map-bg {
+      width: 100%;
+      height: 100%;
+      background: url("bando.png") center / cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 20px 20px;
+    }
+    .spots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 320px));
+      gap: 18px;
+      width: 100%;
+      max-width: 720px;
+    }
+    @media (max-width: 600px) {
+      .spots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .spot-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid #1e293b;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+    }
+    .spot-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+    .spot-card p {
+      margin: 0 0 8px;
+      font-size: 0.84rem;
+      color: #475569;
+    }
+    .spot-stock {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    /* Trang 3: Khung cảnh điểm lấy đất */
+    .spot-view {
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 68px 20px 22px;
+    }
+    .overlay-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid #1e293b;
+      border-radius: 14px;
+      padding: 12px 16px;
+      max-width: 560px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+    .spot-center-actions {
+      align-self: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    /* Trang 4: Nhà kho cải tạo đất */
+    .warehouse-bg {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #fef3c7, #fde68a);
+      padding: 72px 20px 24px;
+      overflow-y: auto;
+    }
+    .wh-box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 3px solid #78350f;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid #94a3b8;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+    /* Modal Túi đồ & Trắc nghiệm */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+    .choice-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .choice-btn.active {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+    .choice-btn.correct {
+      border-color: #15803d;
+      background: #bbf7d0;
+    }
+    .choice-btn.wrong {
+      border-color: #b91c1c;
+      background: #fecaca;
+    }
+    .btn-music {
+      background: #7c3aed;
+      color: #ffffff;
+    }
+    .lab-wh label { font-weight: 700; display: block; margin-bottom: 4px; }
+    .lab-h { margin: 14px 0 8px; color: #78350f; font-size: 1.05rem; border-bottom: 2px solid #fde68a; padding-bottom: 4px; }
+    .ph-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .lab-wh input[type=number] { width: 100%; padding: 9px 12px; border-radius: 10px; border: 2px solid #94a3b8; font-size: 0.92rem; margin-bottom: 12px; }
+    .ph-inputs input[type=number] { margin-bottom: 0; }
+    .lab-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+    .lab-info { font-size: 0.88rem; background: #f1f5f9; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; }
+    #labResult { max-width: none; font-size: 0.92rem; }
+    #labResult.ok { border-color: #16a34a; background: #f0fdf4; }
+    #labResult.warn { border-color: #ea580c; background: #fff7ed; }
+    #labResult.err { border-color: #b91c1c; background: #fef2f2; }
+    .lab-remedy { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #fff; border: 2px dashed #16a34a; }
+    .lab-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .lab-table th, .lab-table td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .lab-table th { background: #fef3c7; color: #78350f; }
+    details.lab-manual { margin: 12px 0; padding: 8px 12px; border: 2px solid #cbd5e1; border-radius: 10px; }
+    details.lab-manual summary { font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <audio id="bgm" src="nongtrai.mp3" loop preload="auto"></audio>
+  <div class="screen">
+    <!-- HUD CHUNG -->
+    <div class="topbar">
+      <div class="topbar-group" id="hudLeft">
+        <button type="button" class="btn btn-map" onclick="showPage('map')">🗺️ Bản đồ</button>
+      </div>
+      <div class="topbar-group">
+        <span class="chip" id="hudLv">Lv.1</span>
+        <span class="chip" id="hudXp">0/100 XP</span>
+        <button type="button" class="btn btn-quiz" onclick="openQuiz()">🧪 Hóa học</button>
+        <button type="button" class="btn btn-bag" onclick="openBag()">🎒 Túi đồ</button>
+        <button type="button" class="btn btn-music" id="musicBtn" onclick="toggleMusic()">🔊 Nhạc</button>
+      </div>
+    </div>
+    <!-- TRANG 1: NÔNG TRẠI CHÍNH -->
+    <section class="page active" id="page-farm">
+      <div class="farm-bg">
+        <button type="button" class="warehouse-btn-box" onclick="showPage('warehouse')">
+          🏚️ Nhà Kho Cải Tạo Đất
+        </button>
+        <div class="plots-grid" id="plotsGrid"></div>
+      </div>
+    </section>
+    <!-- TRANG 2: BẢN ĐỒ ĐỊA HÌNH -->
+    <section class="page" id="page-map">
+      <div class="map-bg">
+        <h2 style="margin: 0 0 14px; color: #fef08a; font-size: 1.6rem; text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.7);">🗺️ Bản Đồ Khu Lấy Đất</h2>
+        <div class="spots-grid" id="spotsGrid"></div>
+      </div>
+    </section>
+    <!-- TRANG 3: KHUNG CẢNH ĐỊA ĐIỂM LẤY ĐẤT -->
+    <section class="page" id="page-spot">
+      <div class="spot-view" id="spotView">
+        <div class="overlay-box" style="align-self: center; text-align: center;">
+          <div style="font-weight: 800; font-size: 1.05rem;" id="spotTitle"></div>
+          <div style="font-size: 0.85rem; color: #475569; margin-top: 4px;" id="spotDesc"></div>
+        </div>
+        <div class="spot-center-actions">
+          <button type="button" class="btn btn-quiz" onclick="measurePh()">🔍 Kính lúp đo pH (3 lần)</button>
+          <button type="button" class="btn btn-green" onclick="digSoil()">⛏️ Dùng Cuốc lấy đất</button>
+        </div>
+        <div class="overlay-box" id="spotReadout">
+          Bạn có thể bấm <strong>⛏️ Dùng Cuốc lấy đất</strong> ngay hoặc bấm <strong>🔍 Kính lúp đo pH (3 lần)</strong> để xem chỉ số trước.
+        </div>
+      </div>
+    </section>
+    <!-- TRANG 4: NHÀ KHO CẢI TẠO ĐẤT -->
+    <section class="page" id="page-warehouse">
+      <div class="warehouse-bg">
+        <div class="wh-box lab-wh">
+          <h2 style="margin: 0 0 6px; color: #78350f;">🏚️ Nhà Kho Cải Tạo Đất & Phân Bón</h2>
+          <p style="margin: 0 0 6px; font-size: 0.88rem; color: #475569;">
+            Phân tích pH mẫu đất trong Túi đồ, xem gợi ý cải tạo cho cây muốn trồng rồi áp dụng.
+          </p>
+          <h3 class="lab-h">🔬 1. Phân tích pH mẫu đất</h3>
+          <label for="whSoilSelect">Mẫu đất trong túi:</label>
+          <select id="whSoilSelect" onchange="onLabSoilChange()"></select>
+          <label>Kết quả 3 lần đo pH (Tỷ lệ 25g đất : 25mL nước cất)</label>
+          <div class="ph-inputs">
+            <input type="number" id="labPh1" step="0.1" placeholder="Lần 1">
+            <input type="number" id="labPh2" step="0.1" placeholder="Lần 2">
+            <input type="number" id="labPh3" step="0.1" placeholder="Lần 3">
+          </div>
+          <label for="labPlant">Cây muốn trồng:</label>
+          <select id="labPlant" onchange="onLabPlantChange()"></select>
+          <div class="lab-info" id="labOrganic"></div>
+          <label for="labThreshold">Ngưỡng chênh lệch cho phép giữa các lần đo</label>
+          <input type="number" id="labThreshold" step="0.05" value="0.3">
+          <div class="lab-btns">
+            <button type="button" class="btn btn-green" onclick="labAnalyze()">Phân tích & Gợi ý</button>
+            <button type="button" class="btn btn-quiz" onclick="labRemeasure()">🔁 Đo lại</button>
+            <button type="button" class="btn btn-back" onclick="labSave()">Lưu nhật ký</button>
+          </div>
+          <div class="overlay-box" id="labResult"></div>
+          <details class="lab-manual">
+            <summary>🧪 Tự chọn chất cải tạo (thủ công)</summary>
+            <select id="whAmendSelect">
+              <option value="lime">Vôi nông nghiệp (CaCO₃) — Tăng pH đất chua (+0.8)</option>
+              <option value="sulfur">Lưu huỳnh / chất hạ pH — Hạ pH đất kiềm (-0.7)</option>
+              <option value="compost">Phân hữu cơ hoai mục — Đưa pH về gần 6.5 & tăng dinh dưỡng</option>
+              <option value="npk">Phân NPK — Bổ sung dinh dưỡng (+25%)</option>
+            </select>
+            <button type="button" class="btn btn-green" onclick="applyAmendment()">🧪 Cải tạo mẫu đất</button>
+          </details>
+          <div class="overlay-box" id="whStatus" style="max-width: none;">Chưa thực hiện cải tạo.</div>
+          <h3 class="lab-h">📒 2. Nhật ký thử nghiệm mẫu đất</h3>
+          <div style="overflow-x: auto;">
+            <table class="lab-table">
+              <thead><tr><th>Mẫu đất</th><th>3 lần đo</th><th>pH TB</th><th>Độ chênh</th><th>Cây chọn</th><th>Kết luận</th><th>Phương án cải tạo</th></tr></thead>
+              <tbody id="labLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!-- MODAL TÚI ĐỒ -->
+  <div class="modal-bg" id="bagModal">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin: 0;">🎒 Túi Đồ</h3>
+        <button type="button" class="btn btn-back" onclick="closeBag()">Đóng</button>
+      </div>
+      <p style="font-weight: 700; margin: 0 0 6px;">🌱 Hạt giống (mở khóa theo Level):</p>
+      <div id="bagSeeds"></div>
+      <p style="font-weight: 700; margin: 12px 0 6px;">🪨 Mẫu đất trong túi (chọn để trồng):</p>
+      <div id="bagSoils"></div>
+    </div>
+  </div>
+  <!-- MODAL TRẮC NGHIỆM HÓA HỌC -->
+  <div class="modal-bg" id="quizModal">
+    <div class="modal-card">
+      <h3 style="margin: 0 0 8px; color: #0284c7;">🧪 Câu Hỏi Trắc Nghiệm Hóa Học</h3>
+      <p id="quizQuestion" style="font-weight: 700; margin: 0 0 12px;"></p>
+      <div id="quizOptions"></div>
+      <div id="quizExplain" style="display: none; margin-top: 10px; padding: 10px; border-radius: 8px; background: #f1f5f9; font-size: 0.88rem;"></div>
+      <div style="text-align: right; margin-top: 12px;">
+        <button type="button" class="btn btn-green" id="btnQuizClose" onclick="closeQuiz()" disabled>Tiếp tục</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Ảnh nền dự phòng dạng SVG data-uri (có thể thay bằng đường dẫn ảnh riêng nếu muốn)
+    function makeSceneBg(topColor, midColor, bottomColor) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600">
+        <rect width="1000" height="300" fill="${topColor}"/>
+        <rect y="300" width="1000" height="140" fill="${midColor}"/>
+        <rect y="440" width="1000" height="160" fill="${bottomColor}"/>
+      </svg>`;
+      return `url("data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}")`;
+    }
+    const SEEDS = [
+      { id: "water_spinach", name: "Rau muống", minPh: 5.5, maxPh: 7.0, lv: 1, xp: 35, icon: "🌿", goodOut: "Rau muống xanh non", poorOut: "Rau muống cọng nhỏ, hơi xơ" },
+      { id: "cucumber", name: "Dưa leo", minPh: 5.5, maxPh: 7.0, lv: 1, xp: 38, icon: "🥒", goodOut: "Dưa leo giòn ngọt", poorOut: "Dưa leo nhỏ, hơi đắng" },
+      { id: "strawberry", name: "Dâu tây", minPh: 5.5, maxPh: 6.5, lv: 2, xp: 48, icon: "🍓", goodOut: "Dâu tây chín đỏ thơm", poorOut: "Dâu tây nhỏ, kém ngọt" },
+      { id: "lemon", name: "Chanh", minPh: 5.5, maxPh: 6.5, lv: 2, xp: 50, icon: "🍋", goodOut: "Chanh mọng nước", poorOut: "Chanh vỏ dày, ít nước" },
+      { id: "mango", name: "Xoài", minPh: 5.5, maxPh: 7.0, lv: 3, xp: 60, icon: "🥭", goodOut: "Xoài chín vàng thơm", poorOut: "Xoài nhỏ, thịt xơ" },
+      { id: "rose", name: "Hoa hồng", minPh: 6.0, maxPh: 6.5, lv: 3, xp: 65, icon: "🌹", goodOut: "Hoa hồng nở rộ", poorOut: "Hoa hồng nụ nhỏ" },
+      { id: "tomato", name: "Cà chua", minPh: 6.0, maxPh: 6.8, lv: 1, xp: 35, icon: "🍅", goodOut: "Cà chua chín đều", poorOut: "Cà chua quả nhỏ" },
+      { id: "lettuce", name: "Xà lách", minPh: 6.0, maxPh: 6.8, lv: 1, xp: 35, icon: "🥬", goodOut: "Xà lách búp xanh", poorOut: "Xà lách lá nhỏ" },
+      { id: "chili", name: "Ớt", minPh: 6.0, maxPh: 6.8, lv: 2, xp: 50, icon: "🌶️", goodOut: "Ớt cay trái đều", poorOut: "Ớt trái nhỏ" },
+      { id: "cabbage", name: "Cải bắp", minPh: 6.0, maxPh: 7.5, lv: 3, xp: 65, icon: "🥗", goodOut: "Cải bắp cuộn chắc", poorOut: "Cải bắp lá rời" },
+      { id: "bokchoy", name: "Cải xanh / Cải ngọt", minPh: 6.0, maxPh: 7.0, lv: 1, xp: 36, icon: "🥬", goodOut: "Cải xanh non mướt", poorOut: "Cải lá nhỏ, hơi già" }
+    ];
+    const SPOTS = {
+      river: {
+        id: "river",
+        name: "🌊 Bờ Sông",
+        desc: "Đất bãi bồi ven sông, pH xấp xỉ 6,2; số lượng có hạn.",
+        basePh: 6.2,
+        fertility: 75,
+        stock: 4,
+        maxStock: 4,
+        cd: 0,
+        rec: 2,
+        bg: 'url("river.png")'
+      },
+      mountain: {
+        id: "mountain",
+        name: "⛰️ Sườn Núi",
+        desc: "Đất đồi sườn núi hơi chua (pH ~ 4,9), cần cải tạo nếu trồng cây ưa pH cao.",
+        basePh: 4.9,
+        fertility: 55,
+        stock: 5,
+        maxStock: 5,
+        cd: 0,
+        rec: 3,
+        bg: 'url("nui.png")'
+      },
+      site: {
+        id: "site",
+        name: "🏗️ Công Trường",
+        desc: "Đất gần công trình có xu hướng kiềm (pH ~ 7,9), độ tốt thấp.",
+        basePh: 7.9,
+        fertility: 35,
+        stock: 4,
+        maxStock: 4,
+        cd: 0,
+        rec: 2,
+        bg: 'url("congtruong.png")'
+      },
+      garden: {
+        id: "garden",
+        name: "🌿 Vườn Cũ",
+        desc: "Đất vườn tốt (pH ~ 6,5) nhưng giới hạn 2 phần và hồi chậm.",
+        basePh: 6.5,
+        fertility: 88,
+        stock: 2,
+        maxStock: 2,
+        cd: 0,
+        rec: 4,
+        bg: 'url("vuoncu.png")'
+      }
+    };
+    const QUIZZES = [
+      {
+        q: "Câu 1. Chất nào sau đây thuộc loại base tan trong nước?",
+        opts: ["Cu(OH)₂", "Fe(OH)₃", "Ba(OH)₂", "Mg(OH)₂"],
+        ans: 2,
+        exp: "Ba(OH)₂ tan tốt trong nước tạo dung dịch base làm quỳ tím hóa xanh."
+      },
+      {
+        q: "Câu 2. Khi nhỏ từ từ dung dịch HCl vào dung dịch NaOH có sẵn vài giọt phenolphthalein, hiện tượng quan sát được là gì?",
+        opts: [
+          "Dung dịch chuyển từ không màu sang màu hồng",
+          "Dung dịch chuyển từ màu hồng sang không màu",
+          "Xuất hiện kết tủa trắng",
+          "Có khí không màu thoát ra"
+        ],
+        ans: 1,
+        exp: "Dung dịch NaOH ban đầu làm phenolphthalein hóa hồng; khi acid trung hòa hết NaOH, môi trường chuyển sang trung tính hoặc acid nên mất màu hồng."
+      },
+      {
+        q: "Câu 3. Với cùng nồng độ mol/L, dung dịch nào sau đây có giá trị pH nhỏ nhất?",
+        opts: ["Dung dịch CH₃COOH", "Dung dịch NaCl", "Dung dịch H₂SO₄", "Dung dịch NaOH"],
+        ans: 2,
+        exp: "H₂SO₄ là acid mạnh hai nấc nên nồng độ ion H⁺ cao hơn CH₃COOH ở cùng nồng độ mol, dẫn đến pH thấp nhất."
+      },
+      {
+        q: "Câu 4. Đất trồng có pH khoảng 4,5 - 5,0 (đất chua) thường được cải tạo bằng chất nào sau đây?",
+        opts: [
+          "NaCl",
+          "Vôi sống (CaO) hoặc vôi tôi (Ca(OH)₂)",
+          "H₂SO₄ loãng",
+          "CuSO₄"
+        ],
+        ans: 1,
+        exp: "CaO và Ca(OH)₂ có tính kiềm, giúp khử chua và nâng pH đất lên mức phù hợp cho cây trồng."
+      },
+      {
+        q: "Câu 5. Loại phân bón hóa học nào sau đây là phân đạm?",
+        opts: ["Urê ((NH₂)₂CO)", "Superphosphate", "KCl", "Ca₃(PO₄)₂"],
+        ans: 0,
+        exp: "Phân đạm cung cấp nguyên tố nitơ (N) cho cây; urê có hàm lượng đạm cao (~46%)."
+      },
+      {
+        q: "Câu 6. Vì sao không nên trộn lẫn phân đạm amoni (như NH₄NO₃) với vôi tôi (Ca(OH)₂) trước khi bón?",
+        opts: [
+          "Làm đất bị nhiễm mặn nặng",
+          "Tạo kết tủa cản trở rễ hút nước",
+          "Giải phóng khí NH₃ làm mất đạm",
+          "Làm tăng độ chua của đất"
+        ],
+        ans: 2,
+        exp: "Phản ứng giữa muối amoni và base tạo ra khí ammonia (NH₃) bay hơi, làm giảm hiệu quả cung cấp đạm."
+      },
+      {
+        q: "Câu 7. (Mở rộng lớp 9) Pha loãng 10 mL dung dịch HCl có pH = 2 bằng nước cất đến thể tích 100 mL. Giá trị pH của dung dịch mới là bao nhiêu?",
+        opts: ["pH = 1", "pH = 2", "pH = 3", "pH = 7"],
+        ans: 2,
+        exp: "Thể tích tăng 10 lần nên nồng độ [H⁺] giảm 10 lần (từ 10⁻² M xuống 10⁻³ M), do đó pH tăng từ 2 lên 3."
+      },
+      {
+        q: "Câu 8. (Mở rộng lớp 9) Đặc điểm nào sau đây đúng với oxide lưỡng tính?",
+        opts: [
+          "Chỉ tác dụng với acid",
+          "Chỉ tác dụng với base",
+          "Vừa tác dụng được với dung dịch acid, vừa tác dụng được với dung dịch base mạnh",
+          "Không tác dụng với cả acid lẫn base"
+        ],
+        ans: 2,
+        exp: "Oxide lưỡng tính (như Al₂O₃, ZnO) phản ứng được với cả acid và dung dịch base mạnh để tạo muối và nước."
+      },
+      {
+        q: "Câu 9. Loại phân lân nào sau đây chứa muối dễ tan giúp cây hấp thụ trực tiếp?",
+        opts: ["Quặng phosphorite", "Quặng apatite", "Superphosphate đơn", "Đá vôi"],
+        ans: 2,
+        exp: "Superphosphate đơn chứa Ca(H₂PO₄)₂ dễ tan trong nước, khác với phosphorite và apatite ít tan."
+      },
+      {
+        q: "Câu 10. (Mở rộng lớp 9) Một mẫu dung dịch có pH = 8,5. Nhận định nào sau đây đúng?",
+        opts: [
+          "Môi trường acid mạnh",
+          "Môi trường trung tính",
+          "Môi trường base nhẹ, làm quỳ tím hóa xanh",
+          "Làm phenolphthalein chuyển đỏ đậm ngay lập tức"
+        ],
+        ans: 2,
+        exp: "Giá trị pH > 7 ứng với môi trường base; ở pH = 8,5, quỳ tím chuyển xanh còn phenolphthalein thường chỉ phớt hồng nhẹ hoặc chưa rõ màu đậm."
+      }
+    ];
+    const GROW_SECONDS = 10;
+    const state = {
+      level: 1,
+      xp: 0,
+      xpMax: 100,
+      currentSpot: null,
+      lastPh: null,
+      lastReadings: null,
+      selectedSeedId: "water_spinach",
+      selectedSoilId: null,
+      bagSoils: [],
+      plots: Array.from({ length: 6 }, (_, i) => ({
+        id: i + 1,
+        soil: null,
+        seed: null,
+        remainingSec: 0,
+        ready: false
+      })),
+      quizIdx: 0
+    };
+    function updateHud() {
+      document.getElementById("hudLv").textContent = `Lv.${state.level}`;
+      document.getElementById("hudXp").textContent = `${state.xp}/${state.xpMax} XP`;
+    }
+    function addXp(pts) {
+      if (pts <= 0) return;
+      state.xp += pts;
+      let up = false;
+      while (state.xp >= state.xpMax) {
+        state.xp -= state.xpMax;
+        state.level += 1;
+        state.xpMax = Math.round(state.xpMax * 1.3);
+        up = true;
+      }
+      updateHud();
+      if (up) {
+        alert(`🎉 Chúc mừng bạn lên Level ${state.level}! Đã mở khóa thêm hạt giống mới.`);
+        openQuiz();
+      }
+    }
+    function showPage(name) {
+      document.querySelectorAll(".page").forEach((el) => el.classList.remove("active"));
+      document.getElementById(`page-${name}`).classList.add("active");
+      const left = document.getElementById("hudLeft");
+      if (name === "farm") {
+        left.innerHTML = `<button type="button" class="btn btn-map" onclick="showPage('map')">🗺️ Bản đồ</button>`;
+        renderPlots();
+      } else {
+        const back = name === "spot" ? "map" : "farm";
+        left.innerHTML = `<button type="button" class="btn btn-back" onclick="showPage('${back}')">⬅️ Quay lại</button>`;
+      }
+      if (name === "map") renderMap();
+      if (name === "warehouse") renderWarehouse();
+    }
+    // Đánh giá chất lượng đất & độ phù hợp pH: "good" | "poor" | "dead"
+    function evaluateGrowth(soil, seed) {
+      if (soil.ph < seed.minPh - 1.2 || soil.ph > seed.maxPh + 1.2 || soil.fertility < 25) {
+        return "dead";
+      }
+      if (soil.ph >= seed.minPh && soil.ph <= seed.maxPh && soil.fertility >= 50) {
+        return "good";
+      }
+      return "poor";
+    }
+    // Đếm ngược 10 giây khi gieo hạt
+    setInterval(() => {
+      let changed = false;
+      state.plots.forEach((p) => {
+        if (p.seed && !p.ready) {
+          p.remainingSec = Math.max(0, p.remainingSec - 1);
+          if (p.remainingSec === 0) {
+            p.ready = true;
+          }
+          changed = true;
+        }
+      });
+      if (changed && document.getElementById("page-farm").classList.contains("active")) {
+        renderPlots();
+      }
+    }, 1000);
+    // Trang 1: Ô đất trồng
+    function renderPlots() {
+      const grid = document.getElementById("plotsGrid");
+      grid.innerHTML = "";
+      state.plots.forEach((p) => {
+        const tile = document.createElement("div");
+        tile.className = "plot-tile";
+        let icon = "🌱";
+        let label = "Chưa có đất • Bấm gieo";
+        if (p.soil && !p.seed) {
+          icon = "🌾";
+          label = `Đất pH ${p.soil.ph} (${p.soil.fertility}%) • Gieo hạt`;
+        } else if (p.seed && !p.ready) {
+          icon = "⏳";
+          label = `${p.seed.name}: nảy mầm ${p.remainingSec}s`;
+        } else if (p.seed && p.ready) {
+          const status = evaluateGrowth(p.soil, p.seed);
+          if (status === "dead") {
+            icon = "🥀";
+            label = `${p.seed.name}: Cây chết (Dọn)`;
+          } else if (status === "poor") {
+            icon = "🍂";
+            label = `${p.seed.name}: Kém phát triển`;
+          } else {
+            icon = "✅";
+            label = `${p.seed.name}: Thu hoạch!`;
+          }
+        }
+        tile.innerHTML = `<div class="plot-icon">${icon}</div><div class="plot-label">${label}</div>`;
+        tile.onclick = () => clickPlot(p);
+        grid.appendChild(tile);
+      });
+    }
+    function clickPlot(plot) {
+      if (plot.seed && !plot.ready) {
+        alert(`🌱 ${plot.seed.name} đang nảy mầm, còn ${plot.remainingSec} giây nữa mới thu hoạch được.`);
+        return;
+      }
+      if (plot.seed && plot.ready) {
+        const status = evaluateGrowth(plot.soil, plot.seed);
+        const seedName = plot.seed.name;
+        const goodOut = plot.seed.goodOut;
+        const poorOut = plot.seed.poorOut;
+        const baseXp = plot.seed.xp;
+        const fert = plot.soil.fertility;
+        plot.seed = null;
+        plot.ready = false;
+        plot.remainingSec = 0;
+        plot.soil = null;
+        renderPlots();
+        if (status === "dead") {
+          alert(`🥀 ${seedName} đã chết do đất không phù hợp hoặc quá xấu! Không có sản phẩm tốt và nhận +0 XP.`);
+          return;
+        }
+        if (status === "poor") {
+          const pts = Math.max(5, Math.round(baseXp * 0.4 + fert * 0.05));
+          alert(`🍂 ${seedName} kém phát triển → Sản phẩm: ${poorOut}. Nhận ít điểm: +${pts} XP.`);
+          addXp(pts);
+          openQuiz();
+          return;
+        }
+        const pts = Math.round(baseXp + fert * 0.15);
+        alert(`🧺 Thu hoạch thành công (${goodOut})! Bạn nhận được +${pts} XP.`);
+        addXp(pts);
+        openQuiz();
+        return;
+      }
+      if (!plot.soil) {
+        if (!state.selectedSoilId) {
+          alert("Ô đất chưa có mẫu đất! Hãy bấm '🗺️ Bản đồ' ở góc trái để tìm đất, dùng Cuốc lấy vào Túi đồ rồi chọn mẫu đất.");
+          return;
+        }
+        const idx = state.bagSoils.findIndex((s) => s.uid === state.selectedSoilId);
+        if (idx === -1) {
+          alert("Không tìm thấy mẫu đất trong túi.");
+          return;
+        }
+        plot.soil = state.bagSoils.splice(idx, 1)[0];
+        state.selectedSoilId = state.bagSoils[0] ? state.bagSoils[0].uid : null;
+      }
+      const seed = SEEDS.find((s) => s.id === state.selectedSeedId && s.lv <= state.level) || SEEDS[0];
+      plot.seed = seed;
+      plot.remainingSec = GROW_SECONDS;
+      plot.ready = false;
+      renderPlots();
+    }
+    // Trang 2: Bản đồ
+    function renderMap() {
+      const grid = document.getElementById("spotsGrid");
+      grid.innerHTML = "";
+      Object.values(SPOTS).forEach((s) => {
+        const card = document.createElement("div");
+        card.className = "spot-card";
+        const stockTxt = s.stock > 0 ? `Còn ${s.stock}/${s.maxStock} phần đất` : `Hết đất • Hồi sau ${s.cd} lượt`;
+        card.innerHTML = `
+          <h3>${s.name}</h3>
+          <p>${s.desc}</p>
+          <div class="spot-stock">${stockTxt}</div>
+          <button type="button" class="btn btn-quiz" onclick="enterSpot('${s.id}')">🔍 Kính lúp</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+    function tickCooldowns() {
+      Object.values(SPOTS).forEach((s) => {
+        if (s.stock <= 0 && s.cd > 0) {
+          s.cd -= 1;
+          if (s.cd === 0) s.stock = s.maxStock;
+        }
+      });
+    }
+    // Trang 3: Khung cảnh điểm lấy đất
+    function enterSpot(id) {
+      const s = SPOTS[id];
+      state.currentSpot = id;
+      state.lastPh = null;
+      state.lastReadings = null;
+      document.getElementById("spotView").style.backgroundImage = s.bg;
+      document.getElementById("spotTitle").textContent = s.name;
+      document.getElementById("spotDesc").textContent = `${s.desc} | Còn: ${s.stock}/${s.maxStock} phần đất`;
+      document.getElementById("spotReadout").innerHTML =
+        "Bạn có thể bấm <strong>⛏️ Dùng Cuốc lấy đất</strong> ngay hoặc bấm <strong>🔍 Kính lúp đo pH (3 lần)</strong> để xem chỉ số trước.";
+      showPage("spot");
+    }
+    function measurePh() {
+      const s = SPOTS[state.currentSpot];
+      if (!s) return;
+      if (s.stock <= 0) {
+        document.getElementById("spotReadout").textContent = `⚠️ ${s.name} đã hết đất! Hãy quay lại bản đồ.`;
+        return;
+      }
+      const r1 = +(s.basePh + (Math.random() * 0.3 - 0.15)).toFixed(1);
+      const r2 = +(s.basePh + (Math.random() * 0.3 - 0.15)).toFixed(1);
+      const r3 = +(s.basePh + (Math.random() * 0.3 - 0.15)).toFixed(1);
+      const avg = +((r1 + r2 + r3) / 3).toFixed(2);
+      const diff = +(Math.max(r1, r2, r3) - Math.min(r1, r2, r3)).toFixed(2);
+      state.lastPh = avg;
+      state.lastReadings = [r1, r2, r3];
+      document.getElementById("spotReadout").innerHTML = `
+        3 lần đo: <strong>${r1} | ${r2} | ${r3}</strong><br/>
+        pH trung bình: <strong>${avg}</strong> • Độ chênh: <strong>${diff}</strong> • Độ tốt: <strong>${s.fertility}%</strong><br/>
+        <span style="color:#0369a1; font-weight:700;">Bấm "⛏️ Dùng Cuốc lấy đất" để bỏ vào Túi đồ!</span>
+      `;
+    }
+    function digSoil() {
+      const s = SPOTS[state.currentSpot];
+      if (!s) return;
+      if (s.stock <= 0) {
+        alert("Khu vực này đã hết đất!");
+        return;
+      }
+      const phValue = state.lastPh !== null
+        ? state.lastPh
+        : +(s.basePh + (Math.random() * 0.2 - 0.1)).toFixed(2);
+      s.stock -= 1;
+      if (s.stock === 0) s.cd = s.rec;
+      tickCooldowns();
+      const item = {
+        uid: "soil_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        name: s.name,
+        ph: phValue,
+        fertility: s.fertility,
+        readings: state.lastReadings || genReadings(phValue)
+      };
+      state.bagSoils.push(item);
+      state.selectedSoilId = item.uid;
+      state.lastPh = null;
+      state.lastReadings = null;
+      document.getElementById("spotDesc").textContent = `${s.desc} | Còn: ${s.stock}/${s.maxStock} phần đất`;
+      document.getElementById("spotReadout").innerHTML =
+        `✅ Đã dùng <strong>⛏️ Cuốc</strong> lấy mẫu đất (${s.name}, pH <strong>${item.ph}</strong>, độ tốt <strong>${item.fertility}%</strong>) vào <strong>Túi đồ</strong>!`;
+    }
+    // Trang 4: Nhà kho cải tạo đất
+    // ===== Phòng phân tích đất (tích hợp từ phần mềm đo pH) =====
+    // ph: low | high | ok ; om: enough | lack ; apply: các chất áp dụng trong game
+    const REMEDIES = [
+      { ph: "low", om: "enough", material: "Vôi nông nghiệp", purpose: "Tăng pH, giảm độ chua.", apply: ["lime"] },
+      { ph: "high", om: "enough", material: "Lưu huỳnh nông nghiệp", purpose: "Giảm pH của đất.", apply: ["sulfur"] },
+      { ph: "ok", om: "lack", material: "Phân bò hoai mục", purpose: "Cải thiện độ phì nhiêu và cấu trúc đất.", apply: ["compost"] },
+      { ph: "ok", om: "enough", material: "Không cần cải tạo", purpose: "Tiết kiệm chi phí, tránh cải tạo quá mức.", apply: [] },
+      { ph: "low", om: "lack", material: "Vôi nông nghiệp kết hợp bổ sung phân bò hoai mục hợp lí", purpose: "Điều chỉnh pH và cải thiện chất lượng đất.", apply: ["lime", "compost"] },
+      { ph: "high", om: "lack", material: "Lưu huỳnh nông nghiệp kết hợp bổ sung phân bò hoai mục hợp lí", purpose: "Điều chỉnh pH và cải thiện chất lượng đất.", apply: ["sulfur", "compost"] }
+    ];
+    const labLog = [];
+    let labCurrent = null;
+    const LAB_PROMPT = "Chọn mẫu đất và cây, rồi bấm <strong>\"Phân tích & Gợi ý\"</strong>.";
+    function genReadings(ph) {
+      return [0, 1, 2].map(() => +Math.min(14, Math.max(0, ph + (Math.random() * 0.3 - 0.15))).toFixed(1));
+    }
+    function labEsc(t) {
+      return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function getLabSoil() {
+      return state.bagSoils.find((x) => x.uid === document.getElementById("whSoilSelect").value);
+    }
+    function labShow(cls, title, body, analysis) {
+      const box = document.getElementById("labResult");
+      box.className = `overlay-box ${cls}`;
+      box.innerHTML = `<div style="font-weight:800; font-size:1.05rem; margin-bottom:6px;">${title}</div>${body}`;
+      labCurrent = analysis;
+    }
+    function fillReadings() {
+      const soil = getLabSoil();
+      const info = document.getElementById("labOrganic");
+      ["labPh1", "labPh2", "labPh3"].forEach((id, k) => {
+        document.getElementById(id).value = soil ? (soil.readings || (soil.readings = genReadings(soil.ph)))[k] : "";
+      });
+      if (soil) {
+        const enough = soil.fertility >= 50;
+        info.innerHTML = `Dinh dưỡng của mẫu: <strong>${soil.fertility}%</strong> → ${enough ? "đủ chất hữu cơ / đủ dinh dưỡng" : "<strong>thiếu chất hữu cơ</strong> (dưới 50%)"}`;
+      } else {
+        info.textContent = "Chưa có mẫu đất để đánh giá chất hữu cơ.";
+      }
+      labShow("", "Kết quả phân tích", LAB_PROMPT, null);
+    }
+    function onLabSoilChange() {
+      const soil = getLabSoil();
+      if (soil) state.selectedSoilId = soil.uid;
+      fillReadings();
+    }
+    function onLabPlantChange() {
+      state.selectedSeedId = document.getElementById("labPlant").value;
+    }
+    function renderWarehouse() {
+      const sel = document.getElementById("whSoilSelect");
+      const plantSel = document.getElementById("labPlant");
+      sel.innerHTML = "";
+      plantSel.innerHTML = "";
+      SEEDS.filter((p) => p.lv <= state.level).forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.icon} ${p.name} (pH ${p.minPh} – ${p.maxPh})`;
+        if (p.id === state.selectedSeedId) opt.selected = true;
+        plantSel.appendChild(opt);
+      });
+      if (state.bagSoils.length === 0) {
+        sel.innerHTML = `<option value="">-- Túi đồ chưa có mẫu đất nào --</option>`;
+        document.getElementById("whStatus").textContent = "Hãy vào Bản đồ → chọn khu vực → dùng Cuốc lấy đất trước.";
+      } else {
+        state.bagSoils.forEach((x) => {
+          const opt = document.createElement("option");
+          opt.value = x.uid;
+          opt.textContent = `${x.name} (pH: ${x.ph} | Dinh dưỡng: ${x.fertility}%)`;
+          if (x.uid === state.selectedSoilId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        document.getElementById("whStatus").textContent = `Đang có ${state.bagSoils.length} mẫu đất trong túi.`;
+      }
+      fillReadings();
+      renderLabLog();
+    }
+    function labRemeasure() {
+      const soil = getLabSoil();
+      if (!soil) { labAnalyze(); return; }
+      soil.readings = genReadings(soil.ph);
+      fillReadings();
+      labAnalyze();
+    }
+    function labAnalyze() {
+      const soil = getLabSoil();
+      if (!soil) {
+        labShow("err", "Chưa có mẫu đất", "Hãy lấy đất ở Bản đồ bằng Cuốc để bỏ vào Túi đồ.", null);
+        return;
+      }
+      const raw = ["labPh1", "labPh2", "labPh3"].map((id) => document.getElementById(id).value);
+      const threshold = parseFloat(document.getElementById("labThreshold").value);
+      const plant = SEEDS.find((p) => p.id === document.getElementById("labPlant").value);
+      const noRem = "Chưa đưa ra (cần đo lại)";
+      if (raw.some((v) => v === "")) {
+        labShow("err", "Nhập đủ 3 số đo", "Vui lòng nhập đầy đủ giá trị số cho cả 3 lần đo.", null);
+        return;
+      }
+      const vals = raw.map(parseFloat);
+      if (vals.some(isNaN)) {
+        labShow("err", "Dữ liệu lỗi", "Số đo phải là giá trị số hợp lệ.", null);
+        return;
+      }
+      const minVal = Math.min(...vals), maxVal = Math.max(...vals);
+      if (minVal < 0 || maxVal > 14) {
+        labShow("err", "Kiểm tra lại số đo", "Giá trị pH phải nằm trong khoảng từ 0 đến 14.", null);
+        return;
+      }
+      if (isNaN(threshold) || threshold <= 0) {
+        labShow("err", "Nhập ngưỡng chênh lệch", "Ngưỡng chênh lệch cho phép phải lớn hơn 0.", null);
+        return;
+      }
+      if (!plant) {
+        labShow("err", "Chọn cây trong danh mục", "Không tìm thấy thông tin cây trồng.", null);
+        return;
+      }
+      const avg = (vals[0] + vals[1] + vals[2]) / 3;
+      const diff = Math.round((maxVal - minVal) * 1e6) / 1e6;
+      const base = { soil: soil.name, vals, avg, diff, plant: plant.name };
+      if (diff > threshold) {
+        labShow("warn", "Cần đo lại (Độ chênh vượt ngưỡng)",
+          `Độ chênh lớn nhất là <strong>${diff.toFixed(2)}</strong> (vượt ngưỡng ${threshold}). Hãy bấm <strong>🔁 Đo lại</strong>.`,
+          { ...base, conclusion: "Cần đo lại", remedy: noRem, apply: [] });
+        return;
+      }
+      if ((minVal < plant.minPh && maxVal >= plant.minPh) || (minVal <= plant.maxPh && maxVal > plant.maxPh)) {
+        labShow("warn", "Sát ngưỡng – cần đo lại",
+          `Các lần đo nằm ở hai phía của ngưỡng pH (${plant.minPh} – ${plant.maxPh}) của cây <strong>${labEsc(plant.name)}</strong>. Hãy bấm <strong>🔁 Đo lại</strong> trước khi kết luận.`,
+          { ...base, conclusion: "Sát ngưỡng – cần đo lại", remedy: noRem, apply: [] });
+        return;
+      }
+      let ph, conclusion, cls, detail;
+      if (avg < plant.minPh) {
+        ph = "low"; conclusion = "Thấp hơn khoảng pH"; cls = "warn";
+        detail = `pH trung bình (<strong>${avg.toFixed(2)}</strong>) thấp hơn mức tối thiểu (${plant.minPh}) của <strong>${labEsc(plant.name)}</strong>. Đất đang chua so với nhu cầu của cây.`;
+      } else if (avg > plant.maxPh) {
+        ph = "high"; conclusion = "Cao hơn khoảng pH"; cls = "warn";
+        detail = `pH trung bình (<strong>${avg.toFixed(2)}</strong>) cao hơn mức tối đa (${plant.maxPh}) của <strong>${labEsc(plant.name)}</strong>. Đất đang kiềm so với nhu cầu của cây.`;
+      } else {
+        ph = "ok"; conclusion = "Trong khoảng pH tham khảo"; cls = "ok";
+        detail = `Đất phù hợp để trồng <strong>${labEsc(plant.name)}</strong> (khoảng chuẩn: ${plant.minPh} – ${plant.maxPh}).`;
+      }
+      const om = soil.fertility >= 50 ? "enough" : "lack";
+      const rem = REMEDIES.find((r) => r.ph === ph && r.om === om);
+      let extra = "";
+      if (ph !== "ok") {
+        const alts = SEEDS.filter((p) => p.id !== plant.id && p.lv <= state.level && p.minPh <= avg && p.maxPh >= avg).map((p) => `${p.icon} ${labEsc(p.name)}`);
+        extra = `<div style="margin-top:6px;">💡 <strong>Hoặc chọn cây hợp với pH hiện tại:</strong> ${alts.length ? alts.join(", ") : "chưa có cây phù hợp trong danh mục."}</div>`;
+      }
+      const btn = rem.apply.length ? `<button type="button" class="btn btn-green" onclick="labApply()">✅ Áp dụng đề xuất cho mẫu đất</button>` : "";
+      labShow(cls, conclusion, `
+        <div>pH trung bình: <strong>${avg.toFixed(2)}</strong> • Độ chênh: <strong>${diff.toFixed(2)}</strong> (Đạt)</div>
+        <div style="margin-top:4px;">${detail}</div>
+        <div class="lab-remedy">🧪 <strong>Phương án cải tạo:</strong> ${rem.material}<br><strong>Mục đích:</strong> ${rem.purpose}</div>
+        ${btn}${extra}`,
+        { ...base, conclusion, remedy: rem.material, apply: rem.apply, soilUid: soil.uid });
+    }
+    function applyEffect(soil, kind) {
+      if (kind === "lime") {
+        soil.ph = +(Math.min(14, soil.ph + 0.8)).toFixed(2);
+      } else if (kind === "sulfur") {
+        soil.ph = +(Math.max(0, soil.ph - 0.7)).toFixed(2);
+      } else if (kind === "compost") {
+        soil.ph = +(soil.ph + (6.5 - soil.ph) * 0.5).toFixed(2);
+        soil.fertility = Math.min(100, soil.fertility + 15);
+      } else if (kind === "npk") {
+        soil.fertility = Math.min(100, soil.fertility + 25);
+      }
+      soil.readings = genReadings(soil.ph);
+    }
+    function finishAmend(soil) {
+      state.selectedSoilId = soil.uid;
+      renderWarehouse();
+      document.getElementById("whStatus").innerHTML =
+        `✅ Đã cải tạo <strong>${soil.name}</strong> → pH mới: <strong>${soil.ph}</strong> | Dinh dưỡng: <strong>${soil.fertility}%</strong>.`;
+      labShow("ok", "Đã cải tạo xong", "Hãy bấm <strong>Phân tích & Gợi ý</strong> để kiểm tra lại mẫu đất.", null);
+      addXp(15);
+      openQuiz();
+    }
+    function labApply() {
+      if (!labCurrent || !labCurrent.apply.length) return;
+      const soil = state.bagSoils.find((x) => x.uid === labCurrent.soilUid);
+      if (!soil) { alert("Không tìm thấy mẫu đất trong túi."); return; }
+      labCurrent.apply.forEach((k) => applyEffect(soil, k));
+      finishAmend(soil);
+    }
+    function applyAmendment() {
+      const soil = getLabSoil();
+      if (!soil) { alert("Chưa có mẫu đất để cải tạo!"); return; }
+      applyEffect(soil, document.getElementById("whAmendSelect").value);
+      finishAmend(soil);
+    }
+    function labSave() {
+      if (!labCurrent) {
+        alert("Vui lòng bấm 'Phân tích & Gợi ý' với dữ liệu hợp lệ trước khi lưu!");
+        return;
+      }
+      labLog.push(labCurrent);
+      renderLabLog();
+    }
+    function renderLabLog() {
+      const tb = document.getElementById("labLogBody");
+      if (!labLog.length) {
+        tb.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">Chưa có dữ liệu lưu trữ</td></tr>`;
+        return;
+      }
+      tb.innerHTML = labLog.map((r) => `<tr><td>${labEsc(r.soil)}</td><td>${r.vals.join(" – ")}</td><td><strong>${r.avg.toFixed(2)}</strong></td><td>${r.diff.toFixed(2)}</td><td>${labEsc(r.plant)}</td><td>${r.conclusion}</td><td>${r.remedy}</td></tr>`).join("");
+    }
+    // Túi đồ
+    function openBag() {
+      const seedsDiv = document.getElementById("bagSeeds");
+      seedsDiv.innerHTML = "";
+      SEEDS.forEach((s) => {
+        const unlocked = state.level >= s.lv;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `choice-btn ${state.selectedSeedId === s.id ? "active" : ""}`;
+        btn.disabled = !unlocked;
+        btn.textContent = unlocked
+          ? `${s.icon} ${s.name} (pH ${s.minPh}–${s.maxPh})`
+          : `🔒 ${s.name} (Mở ở Level ${s.lv})`;
+        btn.onclick = () => {
+          state.selectedSeedId = s.id;
+          openBag();
+        };
+        seedsDiv.appendChild(btn);
+      });
+      const soilsDiv = document.getElementById("bagSoils");
+      soilsDiv.innerHTML = "";
+      if (state.bagSoils.length === 0) {
+        soilsDiv.innerHTML = `<p style="color:#64748b; font-size:0.86rem; margin:0;">Chưa có mẫu đất nào trong túi.</p>`;
+      } else {
+        state.bagSoils.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `choice-btn ${state.selectedSoilId === item.uid ? "active" : ""}`;
+          btn.textContent = `🪨 ${item.name} • pH ${item.ph} • Dinh dưỡng ${item.fertility}%`;
+          btn.onclick = () => {
+            state.selectedSoilId = item.uid;
+            openBag();
+          };
+          soilsDiv.appendChild(btn);
+        });
+      }
+      document.getElementById("bagModal").classList.add("open");
+    }
+    function closeBag() {
+      document.getElementById("bagModal").classList.remove("open");
+    }
+    // Trắc nghiệm Hóa học
+    function openQuiz() {
+      const q = QUIZZES[state.quizIdx % QUIZZES.length];
+      state.quizIdx += 1;
+      document.getElementById("quizQuestion").textContent = q.q;
+      document.getElementById("quizExplain").style.display = "none";
+      document.getElementById("btnQuizClose").disabled = true;
+      const box = document.getElementById("quizOptions");
+      box.innerHTML = "";
+      q.opts.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+        btn.onclick = () => {
+          box.querySelectorAll("button").forEach((b) => (b.disabled = true));
+          if (idx === q.ans) {
+            btn.classList.add("correct");
+            addXp(10);
+          } else {
+            btn.classList.add("wrong");
+          }
+          const exp = document.getElementById("quizExplain");
+          exp.style.display = "block";
+          exp.innerHTML = `<strong>Giải thích:</strong> ${q.exp}`;
+          document.getElementById("btnQuizClose").disabled = false;
+        };
+        box.appendChild(btn);
+      });
+      document.getElementById("quizModal").classList.add("open");
+    }
+    function closeQuiz() {
+      document.getElementById("quizModal").classList.remove("open");
+    }
+    // ===== Nhạc nền =====
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicBtn");
+    let musicOn = true;
+    bgm.volume = 0.4; // âm lượng 0 → 1, chỉnh tùy ý
+    function refreshMusicBtn() {
+      musicBtn.textContent = (musicOn && !bgm.paused) ? "🔊 Nhạc" : "🔇 Nhạc";
+    }
+    function startMusic() {
+      if (!musicOn) return;
+      bgm.play().then(refreshMusicBtn).catch(() => {});
+    }
+    function toggleMusic() {
+      musicOn = !musicOn;
+      if (musicOn) startMusic(); else bgm.pause();
+      refreshMusicBtn();
+    }
+    // Trình duyệt chặn tự phát nhạc, nên nhạc bắt đầu ở lần chạm/bấm đầu tiên
+    ["click", "keydown", "touchstart"].forEach((ev) =>
+      document.addEventListener(ev, startMusic, { once: true })
+    );
+    updateHud();
+    renderPlots();
+  </script>
+</body>
+</html>
